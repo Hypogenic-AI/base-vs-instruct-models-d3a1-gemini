@@ -1,0 +1,43 @@
+\section{Methodology}
+\label{sec:methodology}
+
+Our goal is to quantify how much of the distribution shift between a base model and its instruct counterpart can be explained by the base model's internal representations. We define the \ours framework to achieve this.
+
+\subsection{Problem Formulation}
+Consider a base model $M_{base}$ and its instruct-tuned version $M_{inst}$, both sharing the same tokenizer and vocabulary $V$. For a given prompt, let $P_{base}^{(t)}$ and $P_{inst}^{(t)}$ be the probability distributions over the vocabulary at token position $t$. We measure the divergence between these distributions using the Kullback-Leibler (KL) divergence:
+\begin{equation}
+    D_{KL}(P_{inst}^{(t)} || P_{base}^{(t)}) = \sum_{v \in V} P_{inst}^{(t)}(v) \log \frac{P_{inst}^{(t)}(v)}{P_{base}^{(t)}(v)}
+\end{equation}
+Our primary objective is to determine if $D_{KL}^{(t)}$ can be predicted from the base model's hidden states $h_{base}^{(t)} \in \mathbb{R}^d$ at an intermediate layer.
+
+\subsection{\ours Framework}
+We train a regressor $f: \mathbb{R}^d \to \mathbb{R}$ to estimate the KL divergence at each token:
+\begin{equation}
+    \hat{D}_{KL}^{(t)} = f(h_{base}^{(t)}; \theta)
+\end{equation}
+We use a 2-layer Multi-Layer Perceptron (MLP) with a hidden dimension of 512 and ReLU activations. The model is trained to minimize the Mean Squared Error (MSE) between the predicted and observed KL values.
+
+\para{Surprise Analysis}
+We define the \surpriseval at token $t$ as the absolute residual of the predictor:
+\begin{equation}
+    S^{(t)} = | D_{KL}^{(t)} - \hat{D}_{KL}^{(t)} |
+\end{equation}
+A high \surpriseval indicates that the instruct model's shift at that token is not a simple transformation of the base state, suggesting a more fundamental change in processing.
+
+\subsection{Experimental Setup}
+\para{Models}
+We use the \qwenbase and \qweninst models \cite{qwen25}. Both models have 1.5 billion parameters, making them suitable for token-level logit analysis while maintaining state-of-the-art performance for their size. We extract hidden states from layer 14 (roughly the middle of the network) as the input to our predictor.
+
+\para{Datasets}
+We evaluate the models on two distinct types of tasks:
+\begin{itemize}[leftmargin=*]
+    \item {\bf \alpaca}: A set of 15 samples representing general instruction following and stylistic alignment.
+    \item {\bf \gsmk}: A set of 15 samples representing mathematical reasoning and logical constraints.
+\end{itemize}
+This allows us to compare the predictability of divergence in stylistic versus reasoning-heavy contexts.
+
+\para{Training Details}
+The \divpred MLP was trained on a combined dataset of tokens from both \alpaca and \gsmk. We used an 80/20 train/test split. The predictor was trained for 100 epochs using the Adam optimizer with a learning rate of $1e-3$.
+  
+\subsection{Baselines}
+To evaluate the performance of \divpred, we compare it against a {\bf \meanpred} baseline, which always predicts the mean KL divergence observed in the training set. This baseline represents a model that understands the global magnitude of divergence but lacks token-specific sensitivity.

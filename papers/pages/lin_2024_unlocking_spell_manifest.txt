@@ -1,0 +1,31 @@
+PDF: papers/lin_2024_unlocking_spell.pdf
+Total pages: 26
+Pages per chunk: 1
+
+Chunks:
+  lin_2024_unlocking_spell_chunk_001.pdf: page 1
+  lin_2024_unlocking_spell_chunk_002.pdf: page 2
+  lin_2024_unlocking_spell_chunk_003.pdf: page 3
+  lin_2024_unlocking_spell_chunk_004.pdf: page 4
+  lin_2024_unlocking_spell_chunk_005.pdf: page 5
+  lin_2024_unlocking_spell_chunk_006.pdf: page 6
+  lin_2024_unlocking_spell_chunk_007.pdf: page 7
+  lin_2024_unlocking_spell_chunk_008.pdf: page 8
+  lin_2024_unlocking_spell_chunk_009.pdf: page 9
+  lin_2024_unlocking_spell_chunk_010.pdf: page 10
+  lin_2024_unlocking_spell_chunk_011.pdf: page 11
+  lin_2024_unlocking_spell_chunk_012.pdf: page 12
+  lin_2024_unlocking_spell_chunk_013.pdf: page 13
+  lin_2024_unlocking_spell_chunk_014.pdf: page 14
+  lin_2024_unlocking_spell_chunk_015.pdf: page 15
+  lin_2024_unlocking_spell_chunk_016.pdf: page 16
+  lin_2024_unlocking_spell_chunk_017.pdf: page 17
+  lin_2024_unlocking_spell_chunk_018.pdf: page 18
+  lin_2024_unlocking_spell_chunk_019.pdf: page 19
+  lin_2024_unlocking_spell_chunk_020.pdf: page 20
+  lin_2024_unlocking_spell_chunk_021.pdf: page 21
+  lin_2024_unlocking_spell_chunk_022.pdf: page 22
+  lin_2024_unlocking_spell_chunk_023.pdf: page 23
+  lin_2024_unlocking_spell_chunk_024.pdf: page 24
+  lin_2024_unlocking_spell_chunk_025.pdf: page 25
+  lin_2024_unlocking_spell_chunk_026.pdf: page 26

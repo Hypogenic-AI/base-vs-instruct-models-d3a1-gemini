@@ -1,0 +1,34 @@
+{
+  "created_at": "2026-06-08T14:02:01.993260",
+  "stages": {
+    "resource_finder": {
+      "status": "completed",
+      "started_at": "2026-06-08T14:02:01.993595",
+      "completed_at": "2026-06-08T14:18:14.802763",
+      "success": true,
+      "outputs": {
+        "literature_review": "/workspaces/base-vs-instruct-models-d3a1-gemini/literature_review.md",
+        "resources_catalog": "/workspaces/base-vs-instruct-models-d3a1-gemini/resources.md",
+        "papers_dir": "/workspaces/base-vs-instruct-models-d3a1-gemini/papers",
+        "datasets_dir": "/workspaces/base-vs-instruct-models-d3a1-gemini/datasets",
+        "code_dir": "/workspaces/base-vs-instruct-models-d3a1-gemini/code"
+      }
+    },
+    "experiment_runner": {
+      "status": "completed",
+      "started_at": "2026-06-08T14:18:14.803328",
+      "completed_at": "2026-06-08T14:24:08.383052",
+      "success": true,
+      "outputs": {
+        "success": true,
+        "return_code": 0,
+        "elapsed_time": 353.55518341064453,
+        "log_file": "/workspaces/base-vs-instruct-models-d3a1-gemini/logs/execution_gemini.log",
+        "transcript_file": "/workspaces/base-vs-instruct-models-d3a1-gemini/logs/execution_gemini_transcript.jsonl"
+      }
+    }
+  },
+  "current_stage": null,
+  "completed": true,
+  "completed_at": "2026-06-08T14:24:08.383530"
+}

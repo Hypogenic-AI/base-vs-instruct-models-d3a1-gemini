@@ -1,0 +1,14 @@
+\section{Discussion}
+\label{sec:discussion}
+
+The results of our \surprise analysis provide a nuanced view of the relationship between base and instruct models. While a significant portion of the divergence is indeed predictable---supporting the superficial alignment hypothesis for many stylistic shifts---the prevalence of high-residual ``surprises'' in reasoning tasks suggest that instruction tuning does more than just restyle the output.
+
+\para{Is Reasoning More Than Style?}
+The fact that \gsmk tokens are consistently more surprising than \alpaca tokens is our most significant finding. In stylistic tasks, the instruct model often follows predictable patterns (e.g., being more verbose or using specific discourse markers). However, in reasoning tasks, the divergence occurs at tokens that define the problem space itself. This suggests that the instruction tuning process reconfigures how the model attends to or weighs specific logical constraints in a way that is not latent in the base model's intermediate activations. This aligns with the idea that alignment can sometimes serve as a form of ``bottleneck'' or ``refiner'' for complex logic.
+
+\para{Limitations}
+{\bf What are the limitations of our study?}
+First, our sample size is relatively small (30 samples). While the token-level analysis provides thousands of data points for the regressor, a broader set of datasets would be necessary to confirm the universality of our findings across all reasoning domains. Second, we only used hidden states from layer 14 of the \qwenbase model. It is possible that earlier or later layers contain more predictive information for certain types of shifts. Finally, our study is limited to a 1.5B parameter model. Larger models (e.g., 70B+) might exhibit more subtle or more drastic predictability patterns due to their higher capacity for representing latent styles.
+
+\para{Broader Implications}
+Our framework could potentially be used as a diagnostic tool for model alignment. If certain tokens are consistently surprising across many tasks, they might represent areas where the model is most likely to hallucinate or deviate from the intended behavior, as these are the points where the alignment process is most ``unpredictable'' relative to the model's pre-trained knowledge. Furthermore, identifying these surprises could help researchers focus their safety and robustness testing on the most non-linear parts of the alignment transformation.

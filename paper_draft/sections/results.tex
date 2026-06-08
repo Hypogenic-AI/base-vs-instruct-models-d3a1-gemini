@@ -1,0 +1,55 @@
+\section{Results}
+\label{sec:results}
+
+We present the performance of our \divpred model and analyze the distribution of \surprise across different tasks and tokens.
+
+\subsection{Predictor Performance}
+The \divpred model successfully captures a significant portion of the divergence between the base and instruct models. On the test set, the predictor achieved an {\bf MSE of 0.0881} and an {\bf $R^2$ of 0.415}. This $R^2$ value indicates that while approximately 41.5\% of the token-level KL divergence can be predicted from the base model's internal hidden states, the remaining 58.5\% constitutes ``surprising'' shifts that are not easily explained by simple transformations of the base representation.
+
+\subsection{Task-Level Divergence Patterns}
+We observe a stark contrast in divergence predictability between stylistic and reasoning tasks. As shown in \figref{fig:kl_scatter}, the \gsmk dataset exhibits much higher variance in KL divergence compared to the \alpaca dataset. More importantly, the residuals for \gsmk tokens are significantly higher on average (\figref{fig:residual_by_ds}), indicating that instruction tuning introduces more unpredictable shifts in reasoning-heavy contexts.
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{figures/kl_scatter_by_ds.png}
+        \caption{KL Divergence Scatter}
+        \label{fig:kl_scatter}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{figures/residual_by_ds.png}
+        \caption{Residual (\surprise) by Dataset}
+        \label{fig:residual_by_ds}
+    \end{subfigure}
+    \caption{Comparison of divergence and surprise across \alpaca and \gsmk. \gsmk shows higher variance and lower predictability.}
+    \label{fig:metrics_comparison}
+\end{figure}
+
+\subsection{Analysis of Surprising Tokens}
+To understand what constitutes a ``surprise'' in the eyes of \divpred, we examine the tokens with the highest absolute residuals. \Tabref{tab:top_surprises} lists the top 5 most surprising tokens from our test set.
+
+\begin{table}[h]
+    \centering
+    \caption{Top 5 most surprising tokens. All top surprises originate from the \gsmk dataset, suggesting that reasoning constraints are the primary source of unpredictable divergence.}
+    \label{tab:top_surprises}
+    \resizebox{0.95\linewidth}{!}{%
+    \begin{tabular}{@{}llcccc@{}}
+        \toprule
+        \textbf{Rank} & \textbf{Token} & \textbf{Dataset} & \textbf{True KL} & \textbf{Pred KL} & \textbf{\surprise} \\
+        \midrule
+        1 & 'Ġglasses' & \gsmk & 3.5801 & 0.5264 & {\bf 3.0537} \\
+        2 & 'Ġstarts' & \gsmk & 3.0254 & 0.1907 & {\bf 2.8347} \\
+        3 & 'Ġdownload' & \gsmk & 2.8242 & -0.0013 & {\bf 2.8256} \\
+        4 & 'Ġbefore' & \gsmk & 3.3398 & 0.5546 & {\bf 2.7853} \\
+        5 & 'Ġbut' & \gsmk & 2.2754 & -0.0010 & {\bf 2.2764} \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+Interestingly, the most surprising tokens are not discourse markers or safety refusals, but rather concrete entities ('glasses', 'download') and temporal/logical operators ('starts', 'before', 'but') within the \gsmk problem descriptions. This suggests that the instruct model's distribution shifts unpredictably when it encounters tokens that define the constraints or the logical flow of a reasoning problem. 
+
+Beyond content-bearing tokens, we also observed that structural markers such as sentence endings ('.') and newlines ('ĊĊ') often exhibit high \surpriseval. This indicates that the exact placement of structure-defining tokens in reasoning chains is a highly non-linear effect of the alignment process, rather than a predictable formatting shift.
+
+\para{Negative Surprises}
+We also observed cases where the predictor expected a high KL divergence but the observed KL was low. For instance, the token 'Ġthat' in the \alpaca dataset often had a high Predicted KL but a low True KL. This implies that the base model's state suggested a stylistic shift was imminent, but the instruct model instead followed the base distribution more closely than expected.

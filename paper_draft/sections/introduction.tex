@@ -1,0 +1,19 @@
+\section{Introduction}
+\label{sec:introduction}
+
+The transition from a base Large Language Model (LLM) to an aligned ``Instruct'' version is one of the most critical yet opaque steps in modern AI development. Through Supervised Fine-Tuning (SFT) and Reinforcement Learning from Human Feedback (RLHF), models are taught to follow instructions, maintain safety boundaries, and adopt a helpful persona. While these processes are essential for deployment, a fundamental question remains: does alignment merely apply a stylistic ``veneer'' over the base model's knowledge, or does it fundamentally reshape how the model processes information?
+
+The importance of this question lies in our understanding of model capabilities. If alignment is purely superficial, as some recent work suggests \cite{zhou2023lima, lin2024unlocking}, then the base model's internal activations should contain almost all the information necessary to predict the eventual output of the instruct model. However, if alignment introduces new logic or significantly reconfigures existing knowledge, we would expect to see ``surprising'' divergences that are not predictable from the base state alone.
+
+Despite the proliferation of alignment techniques, there is a significant gap in our ability to quantify the \textit{predictability} of these shifts. Existing metrics like KL divergence or Top-1 shifts measure the magnitude of the change but do not distinguish between predictable stylistic transformations (e.g., a consistent shift toward a polite tone) and unpredictable structural changes (e.g., a new way of approaching a math problem). {\bf How much of the instruct model's behavior is already latent in the base model's state?}
+
+We propose \ours (\textsc{Divergence Predictor}), a framework to isolate and analyze these unpredictable shifts. We train a simple regressor on the intermediate hidden states of a base model to predict the KL divergence between its distribution and that of its instruct counterpart at each token. By analyzing the residuals of this predictor---which we term \surpriseval---we can identify exactly where instruction tuning makes decisions that are not a simple linear or shallow transformation of the base model's internal representations.
+
+Our experiments using \qwenbase and \qweninst across stylistic (\alpaca) and reasoning-heavy (\gsmk) tasks reveal that while the base model's state explains some of the divergence ($R^2 = 0.415$), a striking 58.5\% of the variance remains unexplained. Furthermore, we find that reasoning tasks are significantly more ``surprising'' than stylistic ones, with high residuals concentrated at tokens defining problem constraints (e.g., 'glasses', 'starts') rather than just discourse markers. 
+
+In summary, our contributions are as follows:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+    \item We introduce \ours, a framework for quantifying the predictability of token-level divergence between base and instruct models.
+    \item We demonstrate that instruction tuning induces significantly more unpredictable shifts in reasoning tasks compared to stylistic instruction-following.
+    \item We identify specific categories of ``surprising'' tokens where alignment alters the model's processing of logic and constraints in ways latent base activations cannot explain.
+\end{itemize}

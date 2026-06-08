@@ -1,0 +1,6 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this work, we introduced \ours, a framework for investigating the predictability of distribution shifts between base and instruct-tuned models. By training a regressor on the base model's internal activations, we identified ``surprising'' tokens where instruction tuning alters the model's behavior in ways not easily explained by its pre-trained state. Our findings show that while nearly half of the divergence is predictable, a significant portion (58.5\%) remains unexplained, with reasoning-heavy tasks exhibiting the highest and most unpredictable shifts. This suggests that the impact of alignment goes beyond superficial restyling, particularly when logical constraints are involved.
+
+Future work should scale this analysis to larger models and more diverse datasets to determine if the predictability of alignment shifts with model capacity. Additionally, investigating the predictability across multiple layers or using ensemble predictors could provide a more comprehensive mapping of how instruction tuning propagates through the model's depth. Ultimately, understanding these surprises is a step toward making the alignment process more transparent and controllable.

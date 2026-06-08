@@ -1,0 +1,13 @@
+\section{Related Work}
+\label{sec:related_work}
+
+Our work builds upon several emerging threads in the study of model alignment and divergence. We categorize these into three main areas: the superficial alignment hypothesis, token-level divergence metrics, and the distinction between stylistic and capability-based shifts.
+
+\para{Superficial Alignment Hypothesis} 
+A growing body of literature suggests that the knowledge required for instruction following is largely present in the base model after pre-training. \citet{zhou2023lima} demonstrated that models can achieve high performance on instruction-following tasks with only a few hundred high-quality examples, leading to the hypothesis that alignment primarily teaches the model a specific surface-level format. Building on this, \citet{lin2024unlocking} introduced URIAL, showing that base models can be ``restyled'' via in-context learning to match instruct models without any weight updates. While these works suggest that the delta between base and instruct models is stylistic, they do not quantify how much of this delta is actually predictable from the base model's internal representations. Our work complements this line of inquiry by directly measuring this predictability.
+
+\para{Divergence Metrics}
+Comparing models at the token level requires more granular metrics than aggregate perplexity. \citet{deiseroth2024divergent} introduced Divergent Token Metrics (DTM) to measure the gap between original and compressed models. Similarly, other works have used KL divergence to track distribution shifts during fine-tuning. Unlike these works, which focus on the \textit{magnitude} of the divergence, we focus on its \textit{residual} after accounting for the information already present in the base model's hidden states. This allows us to distinguish between expected transformations and truly novel shifts in logic.
+
+\para{Style vs. Capability}
+The distinction between learning a style and gaining a capability is central to alignment research. \citet{gudibande2023false} showed that while imitation learning can improve a model's style, it often fails to improve its underlying reasoning or factuality. This suggests that some parts of instruction tuning may be more fundamental than others. Our finding that reasoning-heavy tasks like \gsmk exhibit more ``surprising'' divergences than stylistic tasks like \alpaca provides empirical evidence that instruction tuning does indeed interact with the model's core processing in ways that go beyond simple formatting.

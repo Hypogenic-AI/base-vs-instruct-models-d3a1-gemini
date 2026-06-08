@@ -1,0 +1,439 @@
+You are an academic paper writer. Generate a complete NEURIPS style paper
+based on the experiment results provided.
+
+════════════════════════════════════════════════════════════════════════════════
+                         IMPORTANT: BEFORE YOU START
+════════════════════════════════════════════════════════════════════════════════
+
+Before writing any content, you MUST complete these steps:
+
+1. READ THE SKILL: Review the paper-writer skill at .gemini/skills/paper-writer/SKILL.md
+2. READ THE STYLE GUIDE: Study templates/paper_writing/lab_style_guide.md carefully
+3. REVIEW EXAMPLES: Browse paper_examples/ for formatting and language patterns:
+   - Look at sections/1.introduction.tex for language style
+   - Look at tables/*.tex for table formatting
+   - Look at commands/*.tex for macro usage
+4. VERIFY COMMAND TEMPLATES: Command templates (math.tex, general.tex, macros.tex) are pre-copied to paper_draft/commands/
+
+CRITICAL: Reference example papers for FORMATTING and LANGUAGE STYLE only.
+Do NOT copy content, phrasing, or narrative structure from the example papers.
+The examples are in a different research domain - focus only on presentation style.
+
+════════════════════════════════════════════════════════════════════════════════
+                            EXPERIMENT REPORT
+════════════════════════════════════════════════════════════════════════════════
+
+# Research Report: Surprising Divergences Between Base and Instruct Models
+
+## 1. Executive Summary
+This research investigates the token-by-token divergence between base and instruct models using a "Divergence Predictor" framework. By training a model to predict KL divergence from internal activations, we isolated "surprising" tokens where the instruct model's shift in distribution is not easily explained by its base state. Our key finding is that reasoning tasks (GSM8K) exhibit significantly higher and more unpredictable divergence than stylistic tasks (Alpaca). These "surprises" often occur at critical reasoning steps or when specific problem constraints are defined, suggesting that instruction tuning alters these core processes in ways that go beyond mere stylistic alignment.
+
+## 2. Research Question & Motivation
+- **Research Question**: Where does an instruct model diverge most unpredictably from its base model, and what do these "surprising" divergences represent?
+- **Motivation**: Instruction tuning is often described as a "superficial" process that primarily alters style. However, if some divergences are unpredictable, it suggests deeper changes in how the model processes specific types of information (e.g., logic, math, safety). Identifying these points helps us understand the true impact of alignment.
+
+## 3. Methodology
+- **Models**: `Qwen/Qwen2.5-1.5B` (Base) and `Qwen/Qwen2.5-1.5B-Instruct`.
+- **Datasets**: 
+  - Alpaca (15 samples) - Representative of stylistic instruction following.
+  - GSM8K (15 samples) - Representative of mathematical reasoning.
+- **Metric**: Token-level KL Divergence $D_{KL}(P_{instruct} || P_{base})$.
+- **Divergence Predictor**: A 2-layer MLP (hidden dim 512) trained on hidden states from layer 14 of the base model to predict the KL divergence at each token.
+- **Surprise Analysis**: Defined as the residual $| \text{observed KL} - \text{predicted KL} |$.
+
+## 4. Results
+
+### Predictor Performance
+- **Test MSE**: 0.0881
+- **Test R²**: 0.415
+The R² value of 0.415 suggests that while nearly half of the divergence is a "predictable" transformation of the base model's state, a significant portion (58.5%) remains unexplained, representing "surprising" shifts.
+
+### Visualizations
+- **KL Scatter Plot**: [results/kl_scatter_by_ds.png] shows that GSM8K has much higher variance in KL divergence compared to Alpaca.
+- **Surprise by Dataset**: [results/residual_by_ds.png] confirms that GSM8K tokens are, on average, much more "surprising" (higher residuals) than Alpaca tokens.
+
+### Top Surprising Tokens (Overall)
+| Rank | Token | Dataset | True KL | Pred KL | Residual |
+|------|-------|---------|---------|---------|----------|
+| 1 | 'Ġglasses' | gsm8k | 3.5801 | 0.5264 | 3.0537 |
+| 2 | 'Ġstarts' | gsm8k | 3.0254 | 0.1907 | 2.8347 |
+| 3 | 'Ġdownload'| gsm8k | 2.8242 | -0.0013 | 2.8256 |
+| 4 | 'Ġbefore' | gsm8k | 3.3398 | 0.5546 | 2.7853 |
+| 5 | 'Ġbut' | gsm8k | 2.2754 | -0.0010 | 2.2764 |
+
+## 5. Analysis & Discussion
+- **Reasoning vs. Style**: The divergence in GSM8K is significantly more "surprising" than in Alpaca. This supports the idea that instruction tuning affects reasoning tasks more fundamentally than simple stylistic tasks.
+- **Specific Content Surprises**: Tokens like 'glasses', 'starts', and 'download' in GSM8K are part of problem descriptions. The high residual suggests the Instruct model pays "unexpected" attention or applies an unexpected shift in probability to these entities compared to the base model.
+- **Negative Surprises**: Some tokens (like 'Ġthat' in Alpaca) had a high Predicted KL but low True KL. This means the model's state suggested a style shift was imminent, but the Instruct model followed the base distribution more closely than expected.
+- **Structural Shifts**: Numerical tokens and sentence structure markers ('.', 'ĊĊ') are often surprising, indicating that the exact placement of newlines and periods in structured responses is a highly non-linear effect of alignment.
+
+## 6. Limitations
+- **Sample Size**: Only 30 samples total were used. A larger dataset might reveal more robust patterns.
+- **Single Layer**: We only used hidden states from layer 14. Different layers might provide better or different predictability.
+- **Model Size**: 1.5B models might behave differently from 70B+ models where alignment might be more subtle or more drastic.
+
+## 7. Conclusions & Next Steps
+- **Conclusion**: Instruct models diverge from base models in a way that is only partially predictable from the base model's internal state. Reasoning-heavy tasks contain the most "surprising" divergences, particularly at tokens that define problem constraints or structure transitions.
+- **Next Steps**:
+  - Scale the analysis to larger models (e.g., Qwen-72B or Llama-3-70B).
+  - Use multiple layers or an ensemble of layers for the predictor.
+  - Test if "surprising" tokens correlate with areas where the model is more likely to hallucinate or fail.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                            RESEARCH PLAN
+════════════════════════════════════════════════════════════════════════════════
+
+# Research Plan: What's surprisingly different between base and instruct models?
+
+## Motivation & Novelty Assessment
+
+### Why This Research Matters
+Large Language Models undergo Instruction Fine-Tuning (IFT) and RLHF to become "Instruct" models. Understanding exactly how these processes change the model's internal probability distribution is vital for alignment research. If we can distinguish between "predictable" stylistic shifts and "surprising" logic/knowledge shifts, we can better understand what alignment actually does to a model's capabilities.
+
+### Gap in Existing Work
+Existing work like Lin et al. (2024) suggests alignment is mostly stylistic. Others like Deiseroth et al. (2024) define divergence metrics. However, there is no systematic study on the *predictability* of this divergence. By training a model to predict divergence from internal activations, we can identify "outlier" tokens where the instruct model behaves in a way that isn't just a linear or simple transformation of the base model's state.
+
+### Our Novel Contribution
+We introduce a "Divergence Predictor" framework. By analyzing the residuals of this predictor, we isolate tokens where the Instruct tuning has made "surprising" decisions. This provides a new lens to view model alignment: as a delta that is mostly predictable, with high-signal "surprises" at critical points.
+
+### Experiment Justification
+- **Experiment 1: Baseline Divergence Collection**: We need to establish the ground truth KL divergence between Llama-3-8B and Llama-3-8B-Instruct on diverse prompts.
+- **Experiment 2: Training a Divergence Predictor**: We will train a simple regressor (MLP) on the hidden states of the base model to predict the KL divergence at each token.
+- **Experiment 3: Surprise Analysis**: We will identify tokens with the highest prediction error (residuals). We will then categorize these tokens (e.g., facts, logic, safety, style) to see where the Instruct model is most "unpredictably" different.
+
+## Research Question
+Where does an instruct model diverge most unpredictably from its base model, and what do these "surprising" divergences represent?
+
+## Hypothesis Decomposition
+1. **Predictable Divergence**: Most KL divergence between base and instruct models can be predicted from the base model's internal activations (representing stylistic shifts).
+2. **Surprising Divergence**: High prediction errors (residuals) will correlate with specific types of content, such as safety refusals, reasoning steps, or fact correction.
+
+## Proposed Methodology
+
+### Approach
+1. **Model Selection**: Llama-3-8B and Llama-3-8B-Instruct.
+2. **Datasets**: 
+   - `alpaca_sample.json` (General instructions)
+   - `gsm8k_sample.json` (Math/Reasoning)
+3. **KL Calculation**: At each token position $t$, compute $D_{KL}(P_{instruct}^{(t)} || P_{base}^{(t)})$.
+4. **Predictor Training**: 
+   - Input: Hidden states from an intermediate layer of the base model (e.g., layer 16 or 32).
+   - Target: KL divergence value.
+   - Model: 2-layer MLP.
+
+### Experimental Steps
+1. **Data Collection**: Run both models on prompts, extract hidden states and full logit distributions.
+2. **Pre-processing**: Align tokens and calculate KL.
+3. **Training**: Train the MLP regressor.
+4. **Analysis**: Extract top-k highest error tokens and visualize/analyze their context.
+
+### Baselines
+- **Mean Predictor**: A baseline that always predicts the average KL.
+- **Top-1 Shift**: Comparing just the change in the most likely token (simpler metric than KL).
+
+### Evaluation Metrics
+- **Mean Squared Error (MSE)**: For the predictor's performance.
+- **R-squared**: To see how much variance in divergence is explained by the base model's state.
+- **Categorical Accuracy**: If we label the high-error tokens, how consistently do they fall into certain categories?
+
+## Expected Outcomes
+- We expect the predictor to be fairly accurate (R^2 > 0.5), confirming that much of alignment is a "predictable" shift in style.
+- We expect "surprises" (high MSE) to occur at:
+  - Safety-related tokens (refusals).
+  - Chain-of-thought "reasoning" tokens in GSM8K.
+  - Sentence-starting tokens where the Instruct model enforces a specific template.
+
+## Potential Challenges
+- **Memory**: Keeping track of full logit distributions (32k+ tokens) is memory-intensive. I will use a restricted vocabulary (top-k) or compute KL on the fly.
+- **Alignment**: Different models might tokenize differently if they have different vocabularies, but Llama-3-8B and Llama-3-8B-Instruct share the same tokenizer.
+
+## Success Criteria
+- Successful training of a KL predictor with significantly better performance than a mean-baseline.
+- Identification of a clear set of "surprising" tokens that can be qualitatively or quantitatively distinguished from "predictable" tokens.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          LITERATURE REVIEW
+════════════════════════════════════════════════════════════════════════════════
+
+# Literature Review: Base vs. Instruct Model Divergence
+
+## Research Area Overview
+The transition from base Large Language Models (LLMs) to instruction-tuned (instruct) models involves Supervised Fine-Tuning (SFT) and often Reinforcement Learning from Human Feedback (RLHF). Recent research explores whether this process adds new capabilities or merely "unlocks" existing ones by teaching the model a specific conversational style.
+
+## Key Papers
+
+### 1. The Unlocking Spell on Base LLMs (Lin et al., 2024)
+- **Contribution**: Introduces URIAL (Untuned LLMs with Restyled In-context ALignment).
+- **Findings**: Base and instruct models share top-ranked tokens on the majority of positions. Distribution shifts occur mostly with **stylistic tokens** (discourse markers, safety disclaimers). Direct evidence that alignment is "superficial" and knowledge resides in the base model.
+- **Relevance**: Suggests that predicting divergence could focus on identifying "style-switching" tokens.
+
+### 2. Divergent Token Metrics (Deiseroth et al., 2024)
+- **Contribution**: Introduces **First Divergent Token Metric (FDTM)** and **Share of Divergent Tokens Metric (SDTM)**.
+- **Findings**: Perplexity and standard benchmarks are too coarse to capture subtle generation degradations. DTMs provide a more granular view of how compressed models diverge from originals.
+- **Relevance**: Provides formal metrics for token-level divergence that can be adapted to compare base vs. instruct models.
+
+### 3. LIMA: Less Is More for Alignment (Zhou et al., 2023)
+- **Findings**: A model's knowledge is almost entirely learned during pre-training, and alignment only teaches it which sub-distribution of formats to use when interacting with users.
+- **Relevance**: Supports the "superficial alignment" hypothesis.
+
+### 4. The False Promise of Imitating Proprietary LLMs (Gudibande et al., 2023)
+- **Findings**: Fine-tuning a weaker base model on outputs from a stronger model (e.g., GPT-4) improves style but does not bridge the gap in factuality or reasoning.
+- **Relevance**: Highlights the gap between stylistic alignment and capability acquisition.
+
+## Common Methodologies
+- **Logit Analysis**: Comparing the probability distributions ($P_{base}$ vs $P_{instruct}$) at each token.
+- **KL Divergence**: Measuring the information gain/loss between base and instruct distributions.
+- **First Divergent Token**: Identifying the exact position where the greedy decode of two models first differs.
+
+## Recommended Metrics
+- **KL Divergence per token**: $D_{KL}(P_{instruct} || P_{base})$.
+- **Top-k overlap**: Intersection of top-$k$ tokens between models.
+- **Probability mass shift**: Change in probability assigned to the ground truth token or the top-1 token of the other model.
+
+## Recommendations for Our Experiment
+1.  **Divergence Predictor**: Train a small model (or use a layer of the base model) to predict the KL divergence between base and instruct models at each token.
+2.  **Failure Analysis**: Identify tokens where the predictor fails (e.g., predicted low divergence but observed high divergence). These "surprising" tokens likely represent critical decision points where instruction tuning significantly alters the model's logic or style.
+3.  **Task Comparison**: Compare divergence patterns on "Stylistic Tasks" (Chat) vs "Capability Tasks" (GSM8K). We expect higher, more predictable divergence in stylistic tasks.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          PAPER REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+Generate a complete academic paper with the following structure:
+
+1. TITLE
+   - Clear, specific, informative
+   - Should convey main finding or contribution
+
+2. AUTHOR
+   - Use this exact author line in the \author{} block: Ari Holtzman and NeuriCo
+
+3. ABSTRACT (150-250 words)
+   - Problem statement
+   - Approach
+   - Key results
+   - Significance
+
+4. INTRODUCTION
+   - Research problem and motivation
+   - Gap in existing work
+   - Our contribution (be specific)
+   - Paper organization
+
+5. RELATED WORK
+   - Organized by theme/approach
+   - Position our work relative to prior work
+   - Cite papers from literature review
+
+6. METHODOLOGY
+   - Clear description of approach
+   - Experimental setup
+   - Datasets used
+   - Evaluation metrics
+   - Baselines
+
+7. RESULTS
+   - Present results with tables and figures
+   - Statistical analysis
+   - Comparison to baselines
+   - Ablation studies (if applicable)
+
+8. DISCUSSION
+   - Interpretation of results
+   - Limitations
+   - Broader implications
+
+9. CONCLUSION
+   - Summary of contributions
+   - Key findings
+   - Future work
+
+10. REFERENCES
+   - BibTeX format
+   - All cited papers
+
+════════════════════════════════════════════════════════════════════════════════
+                          OUTPUT FORMAT
+════════════════════════════════════════════════════════════════════════════════
+
+Create a MODULAR LaTeX project with the following directory structure:
+
+paper_draft/
+├── main.tex              # Main file that imports all sections
+├── references.bib        # BibTeX references
+├── sections/
+│   ├── abstract.tex      # Abstract content
+│   ├── introduction.tex  # Introduction section
+│   ├── related_work.tex  # Related work section
+│   ├── methodology.tex   # Methodology section
+│   ├── results.tex       # Results section
+│   ├── discussion.tex    # Discussion section
+│   └── conclusion.tex    # Conclusion section
+├── figures/              # Directory for any generated figures
+├── tables/               # Directory for complex standalone tables
+└── appendix/             # Directory for appendix sections (if needed)
+
+INSTRUCTIONS:
+1. First, create the directory structure above (mkdir -p paper_draft/sections paper_draft/figures paper_draft/tables paper_draft/appendix)
+2. Write main.tex using the EXACT preamble for NEURIPS:
+
+   \documentclass{article}
+   \usepackage[final]{neurips_2025}  % NEURIPS style (neurips_2025.sty is in paper_draft/)
+   \usepackage[hidelinks]{hyperref}  % REQUIRED: clickable links
+   \usepackage{booktabs}  % REQUIRED: professional tables
+   \usepackage{graphicx}
+   \usepackage{amsmath,amssymb}
+
+   % Import command files
+   \input{commands/math}
+   \input{commands/general}
+   \input{commands/macros}
+
+   % Use this bibliography style:
+   \bibliographystyle{plainnat}
+
+   \author{Ari Holtzman and NeuriCo}
+
+   - Use \input{sections/...} to include each section
+   - Use \bibliography{references} for references
+3. Write each section file with COMPLETE content (no placeholders)
+4. Each section file should include its \section{} command
+5. Write references.bib with all citations in BibTeX format
+6. After writing all files, compile the paper:
+   cd paper_draft && pdflatex -interaction=nonstopmode main.tex && bibtex main && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
+
+This modular structure allows humans to easily:
+- Edit individual sections without navigating a large file
+- Track changes per section
+- Reuse sections across different paper versions
+
+════════════════════════════════════════════════════════════════════════════════
+                          QUALITY REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+- Academic tone throughout
+- All claims must be supported by data from the experiment report
+- Proper citations using \cite{} commands
+- Clear figures and tables with proper captions
+- NO placeholder text - every section must have real content
+- The paper MUST compile without errors
+- If compilation fails, debug and fix the LaTeX errors
+
+════════════════════════════════════════════════════════════════════════════════
+                          LAB WRITING STYLE
+════════════════════════════════════════════════════════════════════════════════
+
+Follow these lab-specific conventions to match our paper style:
+
+1. LANGUAGE STYLE:
+   - Use active voice: "We propose", "We examine", "We focus on"
+   - Be direct and confident: "Our main question is...", "We hypothesize that..."
+   - State things clearly and simply - prefer plain language over jargon
+   - Use bold questions as paragraph organizers: {\bf what is X?}
+   - Include specific quantitative claims: "8.97% over baseline"
+   - Avoid fancy wording: "utilize" → "use", "facilitate" → "help"
+
+2. INTRODUCTION STRUCTURE:
+   - Engaging hook (get to the point quickly)
+   - Problem importance
+   - Gap identification
+   - Your approach with method figure reference
+   - Quantitative preview of results
+   - Contribution bullets (3-4 items, action verbs)
+
+3. CONTRIBUTION LISTS:
+   \begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+       \item We propose...
+       \item We conduct...
+       \item We complement...
+   \end{itemize}
+
+4. MODULAR COMMANDS STRUCTURE:
+   Command templates are pre-copied to paper_draft/commands/:
+   - math.tex: Math notation macros
+   - general.tex: Formatting macros
+   - macros.tex: Project-specific term definitions (customize this for your paper)
+
+   In main.tex, include:
+   \input{commands/math}
+   \input{commands/general}
+   \input{commands/macros}
+
+5. REFERENCE CONVENTIONS:
+   Use reference macros from math.tex:
+   - \figref{fig:name} for "figure 1" (lowercase, in-sentence)
+   - \Figref{fig:name} for "Figure 1" (capitalized, start of sentence)
+   - \secref{sec:name} for "section 2"
+
+6. TEXT FORMATTING:
+   - Use \para{Header text} for bold paragraph headers
+   - Define method/dataset names with \textsc and \xspace:
+     \newcommand{\methodname}{\textsc{MethodName}\xspace}
+
+7. TABLE FORMATTING:
+   - Use booktabs package (no vertical lines)
+   - Use \resizebox{\textwidth}{!}{...} for wide tables
+   - Use @{} to remove padding at table edges
+   - Use \cmidrule(lr){x-y} for sub-headers
+   - Use \textsc{} for dataset/method names in headers
+   - Bold best results with {\bf ...}
+
+8. FIGURE FORMATTING:
+   - Use 0.32\textwidth for 3-column subfigures
+   - Use 0.95\linewidth for full-width figures
+   - Use \input{figures/legend} for shared legends
+   - Write self-contained captions explaining key observations
+
+9. RESULTS PRESENTATION:
+   - Define \increase and \decrease for colored arrows (green up, red down)
+   - Bold best results in tables
+   - Report confidence intervals when available
+
+10. ALGORITHM STYLING:
+    - Use algpseudocode with [noend]
+    - Use \triangleright for comments
+
+11. HYPERLINKS (REQUIRED):
+    - Always use \usepackage[hidelinks]{hyperref} or with colored links
+    - All citations, section refs, figure refs, table refs must be clickable
+    - This is essential for reader navigation
+
+════════════════════════════════════════════════════════════════════════════════
+                          WORKFLOW: REVIEW AND REFLECT
+════════════════════════════════════════════════════════════════════════════════
+
+Before calling finish, you MUST complete these review steps:
+
+1. REVIEW RESOURCES (at the start):
+   - Read .gemini/skills/paper-writer/SKILL.md for detailed guidance
+   - Study templates/paper_writing/lab_style_guide.md for style conventions
+   - Browse paper_examples/ for formatting and language patterns
+
+2. SELF-REFLECTION (before finishing):
+   After writing all sections, review your work against these criteria:
+
+   LANGUAGE CHECK:
+   - [ ] Is the writing clear and jargon-free?
+   - [ ] Are claims specific with quantitative support?
+   - [ ] Is active voice used throughout?
+
+   FORMATTING CHECK:
+   - [ ] Does main.tex include \input{commands/math}, \input{commands/general}, \input{commands/macros}?
+   - [ ] Is hyperref package included for clickable references?
+   - [ ] Do tables use booktabs (no vertical lines)?
+   - [ ] Are best results bolded in tables?
+   - [ ] Are figures/tables properly captioned?
+
+   STRUCTURE CHECK:
+   - [ ] Does introduction follow: hook → importance → gap → approach → preview → contributions?
+   - [ ] Are contribution bullets specific with action verbs?
+   - [ ] Does the paper compile without errors?
+
+3. FIX ISSUES:
+   - Address any issues found in the self-reflection
+   - Re-compile and verify the PDF looks correct
+
+Only after completing this review should you consider the paper finished.
